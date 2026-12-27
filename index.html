@@ -537,10 +537,10 @@ const sync=async()=>{if(!online()){$('fs').textContent=API&&!demo?'가족 전용
 const roles=()=>{document.body.classList.toggle('isfam',famUI());document.body.classList.toggle('isdad',(isDad()||peek)&&!!online());
   const sw=online()&&role=='family';$('swap').hidden=!sw;document.body.classList.toggle('linked',!!sw);if(sw){$('swap').textContent=peek?'가족 응원 페이지로':'아빠가 보는 화면으로';$('swap').href='#k='+encodeURIComponent(key)+(peek?'':'&v=dad')}
   const c=(fam.cheers[dk()]||0);
-  $('lead').textContent=famUI()?'가족 여러분, 아빠한테 힘 좀 팍팍 실어 주세요!':online()?(c?`오늘 가족들이 응원 버튼을 ${c.toLocaleString('ko-KR')}번 눌렀어요! 답장도 남겨 보세요.`:'가족들에게 한마디 남겨 보세요!'):'가족 여러분, 아빠한테 힘 좀 팍팍 실어 주세요!';
+  $('lead').textContent=famUI()?'보내면 아빠 화면에 바로 떠요!':online()?(c?`오늘 가족들이 응원 버튼을 ${c.toLocaleString('ko-KR')}번 눌렀어요! 답장도 남겨 보세요.`:'가족들에게 한마디 남겨 보세요!'):'가족 여러분, 아빠한테 힘 좀 팍팍 실어 주세요!';
   $('chelp').textContent=famUI()?'날짜를 누르면 그날 열리는 응원 상자를 보낼 수 있어요.':'깜빡한 날은 달력에서 그 날짜를 누르면 도장이 찍혀요. 상자가 있는 날은 도장을 찍으면 열려요!';
   $('gh').textContent=famUI()?'미래의 아빠에게 응원 상자 보내기':'나를 기다리는 응원 상자';
-  $('gp').textContent=famUI()?'고른 날짜에 아빠가 성공 도장을 찍는 순간 짠! 하고 열려요. 그 전엔 누가 보냈는지만 보여요.':'그날 성공 도장을 찍으면 상자가 바로 열려요!';
+  $('gp').textContent=famUI()?'고른 날짜에 아빠가 도장을 찍으면 열려요!':'그날 성공 도장을 찍으면 상자가 바로 열려요!';
   btn()};
 
 /* 응원 상자 */

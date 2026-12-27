@@ -2,6 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<!-- ★ 크롬 탭 이름: 따옴표 안의 글자만 바꾸세요 -->
+<script>
+const TAB = {
+  dad:    '아빠의 건강 달력',
+  family: '아빠 응원단'
+};
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>아빠의 건강 달력</title>
@@ -23,6 +30,7 @@ header{position:relative;height:100svh;min-height:700px;max-height:980px;backgro
 #swap{position:absolute;top:14px;right:14px;z-index:4;background:#fff;color:var(--ink);border-radius:26px;padding:10px 20px;font-size:18px;text-decoration:none;min-height:44px}
 #swap:hover{background:#ffe58a}
 .linked .hi{padding-top:74px}
+.wait .band{display:none}
 .isfam .band:not(.fam):not(.gifts){display:none}
 .hi{position:relative;padding-top:clamp(28px,5vh,56px)}
 h1{margin:0;font-size:clamp(24px,3.4vw,34px);line-height:1.2}
@@ -410,7 +418,7 @@ const cheer=()=>{again($('seal'),'hit');again($('hero'),'shake');again($('sq'),'
 // 도장을 저장소에 남긴 뒤, 그날의 응원 상자를 열어요
 const push=async n=>{if(!online())return true;wait.add(n);try{const j=await call({act:'stamp',d:dayOf(n)});wait.delete(n);got(j);return true}catch{wait.delete(n);stamps.delete(n);cal();btn();gifts();$('say').textContent='도장이 저장되지 않았어요. 인터넷을 확인하고 다시 눌러 주세요!';$('chelp').textContent=$('say').textContent;return false}};
 const sleep=ms=>new Promise(y=>setTimeout(y,ms));
-$('go').onclick=async()=>{if(online()&&!isDad()){if(role&&peek){$('say').textContent='도장은 아빠만 찍을 수 있어요! 대신 응원을 팍팍!';cheer()}else if(role)document.querySelector('.fam').scrollIntoView({behavior:still?'auto':'smooth'});return}
+$('go').onclick=async()=>{if(online()&&!isDad()){if(!role){btn();$('say').textContent='숲을 불러오는 중이에요. 잠깐만 기다려 주세요!';sync()}else if(peek){$('say').textContent='도장은 아빠만 찍을 수 있어요! 대신 응원을 팍팍!';cheer()}else document.querySelector('.fam').scrollIntoView({behavior:still?'auto':'smooth'});return}
   const n=N,first=!stamps.has(n),k=MED.findIndex(a=>a[0]==n);if(first){view=new Date(T.getFullYear(),T.getMonth(),1);seal(n)}btn();cheer();
   $('say').textContent=k>=0&&first?`${n}일 달성! 오늘부터 아빠는 「${MED[k][1]}」!`:PRAISE[Math.random()*PRAISE.length|0];
   if(!first)return;const [ok]=await Promise.all([push(n),sleep(2100)]);if(!ok)return;
@@ -532,13 +540,13 @@ let said=-1;const family=()=>{const d=dk(),now=fam.msgs.filter(m=>m.d==d),c=(fam
   const nw=now.filter(m=>!seen.has(m.n+m.m));nw.forEach(m=>seen.add(m.n+m.m));
   if(nw.length){const l=nw[nw.length-1];if(!famUI())$('say').textContent=`${l.n}님의 응원이 도착했어요! "${l.m}"`;nw.slice(-6).forEach((m,i)=>setTimeout(()=>flyText(`${m.n}: ${m.m}`),1500+i*700))}};
 const got=j=>{fam={msgs:j.msgs,cheers:j.cheers,stamps:j.stamps||[],gifts:j.gifts||[],packs:j.packs||0};save('fam',fam);
-  if(online()){role=j.role;save('role',role);stamps=new Set([...fam.stamps.map(x=>nth(pday(x))),...wait]);if(fam.packs!=packs&&(fam.packs||!isDad())){packs=fam.packs||packs;stats()}cal();btn()}
+  if(online()){if(!role&&j.role=='dad'||peek&&!role)$('say').textContent=LINES[N%LINES.length];role=j.role;save('role',role);stamps=new Set([...fam.stamps.map(x=>nth(pday(x))),...wait]);if(fam.packs!=packs&&(fam.packs||!isDad())){packs=fam.packs||packs;stats()}cal();btn()}
   roles();family();gifts()};
-const sync=async()=>{if(!online()){$('fs').textContent=API&&!demo?'가족 전용 링크로 열면 가족들 응원이 보여요.':'지금은 연습 모드예요. 이 기기에서만 보여요.';roles();gifts();return}
-  try{got(await call({act:'list'}));if($('fs').dataset.e){$('fs').textContent='';delete $('fs').dataset.e}}catch(e){$('fs').dataset.e=1;$('fs').textContent=e.message=='key'?'링크가 맞지 않아요. 받은 링크로 다시 열어 주세요.':'응원을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'}};
-// 크롬 탭에 보이는 이름
-const TAB={dad:'아빠의 건강 달력',family:'아빠 응원단'};
-const roles=()=>{document.title=famUI()?TAB.family:TAB.dad;document.body.classList.toggle('isfam',famUI());document.body.classList.toggle('isdad',(isDad()||peek)&&!!online());
+let tries=0;const sync=async()=>{if(!online()){$('fs').textContent=API&&!demo?'가족 전용 링크로 열면 가족들 응원이 보여요.':'지금은 연습 모드예요. 이 기기에서만 보여요.';roles();gifts();return}
+  try{got(await call({act:'list'}));if($('fs').dataset.e){$('fs').textContent='';delete $('fs').dataset.e}}catch(e){$('fs').dataset.e=1;$('fs').textContent=e.message=='key'?'링크가 맞지 않아요. 받은 링크로 다시 열어 주세요.':'응원을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.';
+    if(!role){$('say').textContent=e.message=='key'?'링크가 맞지 않아요. 받은 링크를 다시 확인해 주세요!':'숲을 불러오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요!';$('go').textContent='다시 불러오기';if(e.message!='key'&&tries++<3)setTimeout(sync,2500)}}};
+const roles=()=>{const w=!!(online()&&!role);document.title=famUI()?TAB.family:TAB.dad;document.body.classList.toggle('wait',w); // 누구 링크인지 확인되기 전에는 아무 화면도 보여주지 않음
+  if(w)$('say').textContent='숲을 불러오는 중이에요. 잠깐만 기다려 주세요!';document.body.classList.toggle('isfam',famUI());document.body.classList.toggle('isdad',(isDad()||peek)&&!!online());
   const sw=online()&&role=='family';$('swap').hidden=!sw;document.body.classList.toggle('linked',!!sw);if(sw){$('swap').textContent=peek?'가족 응원 페이지로':'아빠가 보는 화면으로';$('swap').href='#k='+encodeURIComponent(key)+(peek?'':'&v=dad')}
   const c=(fam.cheers[dk()]||0);
   $('lead').textContent=famUI()?'가족 여러분, 아빠한테 힘 좀 팍팍 실어 주세요! 아빠가 사이트에 들어가면 바로 문구가 날아와요!':online()?(c?`오늘 가족들이 응원 버튼을 ${c.toLocaleString('ko-KR')}번 눌렀어요! 답장도 남겨 보세요.`:'가족들에게 한마디 남겨 보세요!'):'가족 여러분, 아빠한테 힘 좀 팍팍 실어 주세요!';

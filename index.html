@@ -20,6 +20,10 @@ button{font-size:19px;border:0;cursor:pointer;color:inherit;background:none;min-
 #air{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 header{position:relative;height:100svh;min-height:700px;max-height:980px;background:linear-gradient(var(--sky1),var(--sky2) 75%);overflow:hidden;text-align:center;color:var(--head)}
 #land{position:absolute;inset:0;width:100%;height:100%}
+#swap{position:absolute;top:14px;right:14px;z-index:4;background:#fff;color:var(--ink);border-radius:26px;padding:10px 20px;font-size:18px;text-decoration:none;min-height:44px}
+#swap:hover{background:#ffe58a}
+.linked .hi{padding-top:74px}
+.isfam .band:not(.fam):not(.gifts){display:none}
 .hi{position:relative;padding-top:clamp(28px,5vh,56px)}
 h1{margin:0;font-size:clamp(24px,3.4vw,34px);line-height:1.2}
 #num{display:block;font-size:clamp(110px,21vw,210px);line-height:.95}
@@ -145,7 +149,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;p
 #vm iframe{width:100%;height:56vh;border:2px solid #d9c48a;border-radius:16px;background:#fff}
 #view .act{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
 #view .act>*{background:var(--red);color:#fff;border-radius:30px;padding:10px 26px;font:400 21px Jua,"Malgun Gothic",sans-serif;text-decoration:none}
-#view #vd{background:#23794f}
+#view #vd{background:#23794f}#view #vc{background:#5b6d63}
 .d .gf{animation:none}.d .gf.mini{left:auto;right:2px;top:3px;width:21px;transform:none}
 .d.peek{animation:shake .35s}
 .d.pickable{cursor:pointer}
@@ -196,6 +200,7 @@ footer button{font-size:17px;text-decoration:underline;padding:0 14px}
 <body>
 <canvas id="air" aria-hidden="true"></canvas>
 <header id="hero">
+  <a id="swap" class="j" hidden></a>
   <svg id="land" aria-hidden="true"></svg>
   <div class="hi">
     <h1 id="date"></h1>
@@ -238,8 +243,8 @@ footer button{font-size:17px;text-decoration:underline;padding:0 14px}
     <label>열어볼 날짜<input id="gd" type="date" required></label>
     <label>보내는 사람<input id="gn" maxlength="10" required placeholder="예: 막내"></label>
     <label class="w2">응원 글<textarea id="gm" maxlength="500" placeholder="아빠, 여기까지 오다니 진짜 미쳤다!"></textarea></label>
-    <label class="w2">사진, 움짤, 영상, HTML (하나, 50MB까지)<input id="gf" type="file" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,video/webm,.html,.htm"></label>
-    <button id="gb" class="w2">응원 상자 숨기기</button>
+    <label class="w2">사진, 움짤, 영상, HTML (하나, 500MB까지)<input id="gf" type="file" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,video/webm,.html,.htm"></label>
+    <button id="gb" class="w2">응원 상자 보내기</button>
   </form>
   <p id="gs" role="status"></p>
   <div id="glist"></div>
@@ -288,7 +293,7 @@ footer button{font-size:17px;text-decoration:underline;padding:0 14px}
   </div>
 </div></section>
 <div id="show" role="status"></div>
-<dialog id="view"><h2 id="vh"></h2><p id="vt" class="j"></p><div id="vm"></div><div class="act"><a id="vd" hidden>저장하기</a><button id="vn"></button></div></dialog>
+<dialog id="view"><h2 id="vh"></h2><p id="vt" class="j"></p><div id="vm"></div><div class="act"><a id="vd" hidden>저장하기</a><button id="vn"></button><button id="vc">닫기</button></div></dialog>
 <footer><button id="snd"></button><button id="mot"></button><p>여경이가 아빠를 응원하며 만들었어요</p></footer>
 
 <script>
@@ -316,7 +321,8 @@ const API='https://script.google.com/macros/s/AKfycbyA7GwkI8vZSheqpAbZy07JKpRRHv
 const hk=new URLSearchParams(location.hash.slice(1)).get('k');if(hk&&hk!=load('key','')){save('key',hk);save('role','')}
 const key=hk||load('key',''),online=()=>API&&key&&!demo;
 let role=online()?load('role',''):'dad';
-const isDad=()=>role=='dad';
+const isDad=()=>role=='dad',peek=new URLSearchParams(location.hash.slice(1)).get('v')=='dad',famUI=()=>role=='family'&&!peek;
+addEventListener('hashchange',()=>location.reload());
 
 /* 소리 */
 let ac;const wake=()=>{ac??=new AudioContext({latencyHint:'interactive'});if(ac.state!='running')ac.resume()};
@@ -392,19 +398,19 @@ const STARS='<svg class="st" viewBox="0 0 24 24"><path d="M12 1l3.300 7.200 7.70
 const SEAL='<svg viewBox="0 0 48 48" role="img" aria-label="성공 도장"><circle cx="24" cy="24" r="22" fill="#c93c1c"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.500"/><path d="M13 25l8 8 15-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const cal=()=>{const y=view.getFullYear(),m=view.getMonth();$('mon').textContent=`${y}년 ${m+1}월`;
   let o=[...'일월화수목금토'].map(w=>`<div class="w">${w}</div>`).join('')+'<i></i>'.repeat(view.getDay());
-  for(let d=1,e=new Date(y,m+1,0).getDate();d<=e;d++){const n=nth(new Date(y,m,d)),g=giftsOf(n).length,fa=online()&&!isDad(),past=n>=1&&n<=N,bo=BONUS.includes(n),md=bo||week(n);
+  for(let d=1,e=new Date(y,m+1,0).getDate();d<=e;d++){const n=nth(new Date(y,m,d)),g=giftsOf(n).length,fa=online()&&famUI(),past=n>=1&&n<=N,bo=BONUS.includes(n),md=bo||week(n);
     o+=`<button class="d ${past?'in10':''} ${bo?'bonus':md?'big':''} ${n==N?'now':''} ${n==fresh?'new':''} ${(fa&&n>=N)||g?'pickable':''}" data-n="${n}" ${(fa?role&&n>=N:past||g)?'':'disabled'}><u>${d}</u>${stamps.has(n)&&past?(g?GIFT('mini'):bo?STARS:'')+SEAL:(bo?STARS:'')+(g?GIFT():'')}${past||md?`<em>${md?lab(n):n+'일째'}</em>`:''}</button>`}
   $('cal').innerHTML=o;$('prev').disabled=y==2026&&m==11;$('prev').style.opacity=$('prev').disabled?.3:1;
   $('sum').textContent=`지금까지 받은 성공 도장 ${[...stamps].filter(n=>n<=N).length}개`;fresh=0};
 
 const seal=n=>{stamps.add(n);save('stamps',[...stamps]);fresh=n;cal()};
-const btn=()=>{const k=stamps.has(N);if(online()&&!isDad()){$('go').className='ok';$('go').textContent=role?'아빠 응원하러 가기':'불러오는 중';return}$('go').className=k?'ok':'';$('go').textContent=k?'오늘도 성공! 한 번 더 축하':giftsOf(N).length?'도장 쾅! 응원 상자 열기':'오늘 성공 도장 쾅!'};
+const btn=()=>{const k=stamps.has(N);if(online()&&!isDad()){$('go').className='ok';$('go').textContent=!role?'불러오는 중':peek?(k?'오늘도 성공!':'아빠의 도장을 기다리는 중'):'아빠 응원하러 가기';return}$('go').className=k?'ok':'';$('go').textContent=k?'오늘도 성공! 한 번 더 축하':giftsOf(N).length?'도장 쾅! 응원 상자 열기':'오늘 성공 도장 쾅!'};
 const again=(e,c)=>{e.classList.remove(c);void e.offsetWidth;e.classList.add(c)};
 const cheer=()=>{again($('seal'),'hit');again($('hero'),'shake');again($('sq'),'jump');tune(FAN);setTimeout(()=>boom(130),100)};
 // 도장을 저장소에 남긴 뒤, 그날의 응원 상자를 열어요
 const push=async n=>{if(!online())return true;wait.add(n);try{const j=await call({act:'stamp',d:dayOf(n)});wait.delete(n);got(j);return true}catch{wait.delete(n);stamps.delete(n);cal();btn();gifts();$('say').textContent='도장이 저장되지 않았어요. 인터넷을 확인하고 다시 눌러 주세요!';$('chelp').textContent=$('say').textContent;return false}};
 const sleep=ms=>new Promise(y=>setTimeout(y,ms));
-$('go').onclick=async()=>{if(online()&&!isDad()){if(role)document.querySelector('.fam').scrollIntoView({behavior:still?'auto':'smooth'});return}
+$('go').onclick=async()=>{if(online()&&!isDad()){if(role&&peek){$('say').textContent='도장은 아빠만 찍을 수 있어요! 대신 응원을 팍팍!';cheer()}else if(role)document.querySelector('.fam').scrollIntoView({behavior:still?'auto':'smooth'});return}
   const n=N,first=!stamps.has(n),k=MED.findIndex(a=>a[0]==n);if(first){view=new Date(T.getFullYear(),T.getMonth(),1);seal(n)}btn();cheer();
   $('say').textContent=k>=0&&first?`${n}일 달성! 오늘부터 아빠는 「${MED[k][1]}」!`:PRAISE[Math.random()*PRAISE.length|0];
   if(!first)return;const [ok]=await Promise.all([push(n),sleep(2100)]);if(!ok)return;
@@ -412,6 +418,7 @@ $('go').onclick=async()=>{if(online()&&!isDad()){if(role)document.querySelector(
 let li=N;
 $('sq').onclick=()=>{again($('sq'),'jump');$('say').textContent=LINES[++li%LINES.length];tune([[700,0,.08],[950,.09,.1]])};
 $('cal').onclick=async e=>{const b=e.target.closest('.d');if(!b||b.disabled)return;const n=+b.dataset.n;
+  if(online()&&!isDad()&&peek){if(n>N||!stamps.has(n)){$('chelp').textContent=giftsOf(n).length?'아빠가 도장을 찍으면 열리는 상자예요!':'아직 아빠의 도장을 기다리는 날이에요.';return}const k=MED.findIndex(a=>a[0]==n);if(giftsOf(n).length)openGifts(giftsOf(n));else if(k>=0)party(k);return}
   if(online()&&!isDad()){if(n>=N){$('gd').value=dayOf(n);$('gifts').scrollIntoView({behavior:still?'auto':'smooth'});$('gs').textContent=`${kday(dayOf(n))}, ${n}일째 되는 날을 골랐어요!`}return}
   if(n>N){$('chelp').textContent=`${kday(dayOf(n))} 상자는 아직 비밀! ${n-N}일만 더 오시면 열 수 있어요.`;again(b,'peek');tune([[300,0,.1],[240,.1,.15]]);return}
   if(n==N&&!stamps.has(n)){$('go').click();return}
@@ -436,9 +443,10 @@ const SHOUTS=[['와 미쳤다!!!!','아빠 너무 대단해애애!!','영웅이�
 ['은하계 뉴스 속보! 지구 아빠 또 성공!!!','태양이 눈부시다고 선글라스 썼어요!!','블랙홀도 아빠 의지는 못 빨아들여요!!','토성이 고리 빼서 금메달로 걸어줬어요!!','우주 정거장에서 단체 기립박수!!!','별들이 모여서 「아빠 최고」 글씨 썼어요!!','중력이 아빠한테 졌대요 두둥실!!','화성에 아빠 광장 착공했어요!!','빅뱅 다음으로 큰 사건 발생!!!','혜성이 유턴해서 한 번 더 보고 갔어요!!','북두칠성이 국자 던지고 만세!!!','외계인 대통령이 훈장 들고 줄 섰어요!!','우주 끝에서도 들린다! 아빠아아아!!!','은하철도가 아빠 역에 정차합니다!!','견우직녀도 데이트 접고 응원 왔어요!!','삐용삐용! 멋짐 수치 측정 불가!!!'],
 ['으아아악 우주가 아빠를 감당 못 해요!!!','차원의 문이 열렸다! 모든 차원이 아빠 편!!','신들의 회의 결과: 만장일치 아빠 우승!!!','옥황상제님이 의자 양보하셨어요!!','숫자가 모자라요! 점수 무한대 무한대!!','용 백 마리가 아빠 이름으로 승천!!!','미래에서 왔어요! 거기서도 아빠가 전설!!','국어사전이 항복했어요! 표현할 말이 없대요!!','전 우주 동시 생중계! 시청률 1000%!!!','천둥 번개 오케스트라 아빠 만세 교향곡!!!','아빠가 웃으면 봄이 세 번 와요!!','시간과 공간이 부둥켜안고 울어요 엉엉!!','삼라만상이 어깨동무하고 강강술래!!!','역사책 다시 씁니다! 1쪽부터 끝까지 아빠!!','최종 보스 등장! 알고 보니 우리 아빠!!!','사랑해요오오오 아빠아아아아아!!!!!!']];
 const pickOne=a=>a[Math.random()*a.length|0];
-const shout=(n,mid,music=true)=>{if(mid)n=Math.min(n,Math.ceil(mid/480));if(music&&n>=8)festival(mid?mid/1000:Math.min(13,n*.52+2));if(still)return;const L=lvl(),SHOUT=SHOUTS[L],off=Math.random()*SHOUT.length|0,FX=['','','swing','','roll','','big',...['roll','big','swing','roll','big'].slice(0,L)];n=Math.round(n*(1+L*.08));const LN=mid?[3,68,13,78,22,88]:[4,46,18,60,32,74,86];for(let i=0;i<n;i++){const e=document.createElement('span'),c=FX[i%FX.length];e.className='fly '+c;e.textContent=SHOUT[(i+off)%SHOUT.length];
+const shout=(n,mid,music=true,set)=>{if(mid)n=Math.min(n,Math.ceil(mid/480));if(music&&n>=8)festival(mid?mid/1000:Math.min(13,n*.52+2));if(still)return;const L=lvl(),SHOUT=set||SHOUTS[L],off=Math.random()*SHOUT.length|0,FX=['','','swing','','roll','','big',...['roll','big','swing','roll','big'].slice(0,L)];n=Math.round(n*(1+L*.08));const LN=mid?[3,68,13,78,22,88]:[4,46,18,60,32,74,86];for(let i=0;i<n;i++){const e=document.createElement('span'),c=FX[i%FX.length];e.className='fly '+c;e.textContent=SHOUT[(i+off)%SHOUT.length];
   e.style.cssText=`top:${LN[i%LN.length]}vh;font-size:${W<600?25+Math.random()*13:32+Math.random()*24}px;color:${['#fff','#ffe14d','#ffb59f','#b9f5c4','#a9e4f7'][i%5]};--t:7.5s;animation-delay:${i*.52}s`;
   e.onanimationend=()=>e.remove();document.body.append(e)}};
+const LOVE=['최고의 가족!!!','사랑이 넘쳐흘러요!!','이 집 분위기 무엇?! 너무 따뜻해!!','가족 사랑 만점! 백만 점!!','아빠 입꼬리 올라가는 소리 들려요!!','사랑 배달 출발합니다 부릉부릉!!','이런 가족 또 없습니다!!!','심장이 말랑말랑 녹아요!!','효도 레벨 최고치 달성!!!','온 집안에 하트가 둥둥!!','감동 주의보 발령!! 휴지 준비하세요!!','다람쥐도 이 집에 입양되고 싶대요!!','우리 가족 뭉치면 천하무적!!!','사랑해요 사랑해요 사랑해요오오!!','아빠 이거 보면 백 퍼센트 웃는다!!','올해의 가족상 수상!!! 짝짝짝!!','정이 넘쳐서 숲이 후끈후끈!!','마음이 도착하는 중! 두근두근!!'];
 let timers=[];
 let after=null;const close=()=>{timers.forEach(clearTimeout);timers=[];$('show').className='';const f=after;after=null;f?.()};
 $('show').onclick=close;addEventListener('keydown',e=>{if(e.key=='Escape'&&$('show').className)close()});
@@ -526,12 +534,13 @@ const got=j=>{fam={msgs:j.msgs,cheers:j.cheers,stamps:j.stamps||[],gifts:j.gifts
   roles();family();gifts()};
 const sync=async()=>{if(!online()){$('fs').textContent=API&&!demo?'가족 전용 링크로 열면 가족들 응원이 보여요.':'지금은 연습 모드예요. 이 기기에서만 보여요.';roles();gifts();return}
   try{got(await call({act:'list'}));if($('fs').dataset.e){$('fs').textContent='';delete $('fs').dataset.e}}catch(e){$('fs').dataset.e=1;$('fs').textContent=e.message=='key'?'링크가 맞지 않아요. 받은 링크로 다시 열어 주세요.':'응원을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'}};
-const roles=()=>{document.body.classList.toggle('isfam',role=='family');document.body.classList.toggle('isdad',isDad()&&!!online());
+const roles=()=>{document.body.classList.toggle('isfam',famUI());document.body.classList.toggle('isdad',(isDad()||peek)&&!!online());
+  const sw=online()&&role=='family';$('swap').hidden=!sw;document.body.classList.toggle('linked',!!sw);if(sw){$('swap').textContent=peek?'가족 응원 페이지로':'아빠가 보는 화면으로';$('swap').href='#k='+encodeURIComponent(key)+(peek?'':'&v=dad')}
   const c=(fam.cheers[dk()]||0);
-  $('lead').textContent=role=='family'?'가족 여러분, 아빠한테 힘 좀 팍팍 실어 주세요!':online()?(c?`오늘 가족들이 응원 버튼을 ${c.toLocaleString('ko-KR')}번 눌렀어요! 답장도 남겨 보세요.`:'가족들에게 한마디 남겨 보세요!'):'가족 여러분, 아빠한테 힘 좀 팍팍 실어 주세요!';
-  $('chelp').textContent=role=='family'?'날짜를 누르면 그날 열리는 응원 상자를 숨길 수 있어요.':'깜빡한 날은 달력에서 그 날짜를 누르면 도장이 찍혀요. 상자가 있는 날은 도장을 찍으면 열려요!';
-  $('gh').textContent=role=='family'?'미래의 아빠에게 응원 상자 숨기기':'나를 기다리는 응원 상자';
-  $('gp').textContent=role=='family'?'고른 날짜에 아빠가 성공 도장을 찍는 순간 짠! 하고 열려요. 그 전엔 누가 언제 숨겼는지만 보여요.':'그날 성공 도장을 찍으면 상자가 바로 열려요!';
+  $('lead').textContent=famUI()?'가족 여러분, 아빠한테 힘 좀 팍팍 실어 주세요!':online()?(c?`오늘 가족들이 응원 버튼을 ${c.toLocaleString('ko-KR')}번 눌렀어요! 답장도 남겨 보세요.`:'가족들에게 한마디 남겨 보세요!'):'가족 여러분, 아빠한테 힘 좀 팍팍 실어 주세요!';
+  $('chelp').textContent=famUI()?'날짜를 누르면 그날 열리는 응원 상자를 보낼 수 있어요.':'깜빡한 날은 달력에서 그 날짜를 누르면 도장이 찍혀요. 상자가 있는 날은 도장을 찍으면 열려요!';
+  $('gh').textContent=famUI()?'미래의 아빠에게 응원 상자 보내기':'나를 기다리는 응원 상자';
+  $('gp').textContent=famUI()?'고른 날짜에 아빠가 성공 도장을 찍는 순간 짠! 하고 열려요. 그 전엔 누가 보냈는지만 보여요.':'그날 성공 도장을 찍으면 상자가 바로 열려요!';
   btn()};
 
 /* 응원 상자 */
@@ -540,24 +549,26 @@ const mine=()=>load('mine',{});
 const gifts=()=>{$('gifts').hidden=!online();if(!online())return;const l=[...fam.gifts].sort((a,b)=>a.d<b.d?-1:1),K={text:'글',image:'사진',video:'영상',html:'HTML'};
   $('gd').min=dk();if(!$('gd').value||$('gd').value<dk())$('gd').value=dk();
   if(!$('gn').value)$('gn').value=load('name','');
-  $('glist').replaceChildren(...l.map(g=>{const e=document.createElement('div'),t=document.createElement('span'),p=document.createElement('p'),open=stamps.has(nth(pday(g.d)))&&!wait.has(nth(pday(g.d))),fa=role=='family';
+  $('glist').replaceChildren(...l.map(g=>{const e=document.createElement('div'),t=document.createElement('span'),p=document.createElement('p'),open=stamps.has(nth(pday(g.d)))&&!wait.has(nth(pday(g.d))),fa=famUI();
     e.className='box'+(open?'':' shut');e.innerHTML=GIFT();t.className='j';t.textContent=`${kday(g.d)}, ${nth(pday(g.d))}일째`;
-    p.textContent=`${g.n}님이 숨긴 ${fa?K[g.kind]||'응원':'응원'} · ${g.seen?(fa?'아빠가 열어봤어요!':'열어본 상자'):open?(fa?'아빠가 곧 열어볼 거예요':'지금 열 수 있어요!'):(fa?'아직 비밀이에요':'도장을 찍으면 열려요')}`;
+    p.textContent=`${g.n}님이 보낸 ${fa?K[g.kind]||'응원':'응원'} · ${g.seen?(fa?'아빠가 열어봤어요!':'열어본 상자'):open?(fa?'아빠가 곧 열어볼 거예요':'지금 열 수 있어요!'):(fa?'아직 비밀이에요':'도장을 찍으면 열려요')}`;
     e.append(t,p);const d=document.createElement('div');
     const add=(x,f)=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>f(b);d.append(b)};
     if(fa)add('미리 보기',()=>openGifts([g]));else if(open)add(g.seen?'다시 열기':'열어보기',()=>openGifts([g]));
     if(fa&&mine()[g.id]&&!g.seen)add('지우기',async b=>{if(!b.dataset.s){b.dataset.s=1;b.textContent='정말 지울까요?';return}b.disabled=true;try{got(await call({act:'delete',id:g.id,token:mine()[g.id]}));$('gs').textContent='상자를 지웠어요.'}catch{b.disabled=false;$('gs').textContent='지우지 못했어요. 다시 눌러 주세요.'}});
     if(d.children.length)e.append(d);return e}));
-  if(!l.length)$('glist').innerHTML=`<p>${role=='family'?'아직 숨긴 상자가 없어요. 첫 상자를 숨겨 보세요!':'아직 도착한 상자가 없어요. 곧 올 거예요!'}</p>`;
-  if(isDad()){const old=new Set(load('known',[])),nw=l.filter(g=>!old.has(g.id));if(nw.length){const g=nw[nw.length-1];$('say').textContent=nw.length>1?`새 응원 상자가 ${nw.length}개나 도착했어요! 달력을 보세요!`:`${g.n}님이 ${kday(g.d)}에 응원 상자를 숨겨뒀어요!`;nw.slice(-5).forEach((g,i)=>setTimeout(()=>flyText(`${g.n}님의 응원 상자 도착!`),1200+i*700));save('known',l.map(g=>g.id))}}};
+  if(!l.length)$('glist').innerHTML=`<p>${famUI()?'아직 보낸 상자가 없어요. 첫 상자를 보내 보세요!':'아직 도착한 상자가 없어요. 곧 올 거예요!'}</p>`;
+  if(isDad()){const old=new Set(load('known',[])),nw=l.filter(g=>!old.has(g.id));if(nw.length){const g=nw[nw.length-1];$('say').textContent=nw.length>1?`새 응원 상자가 ${nw.length}개나 도착했어요! 달력을 보세요!`:`${g.n}님이 ${kday(g.d)}에 열 응원 상자를 보냈어요!`;nw.slice(-5).forEach((g,i)=>setTimeout(()=>flyText(`${g.n}님의 응원 상자 도착!`),1200+i*700));save('known',l.map(g=>g.id))}}};
 
 let queue=[],qn=0,vurl='',vid=0;
 const openGifts=l=>{if(!l.length)return;queue=[...l];qn=l.length;nextGift()};
 const wipeView=()=>{$('vm').replaceChildren();if(vurl)URL.revokeObjectURL(vurl);vurl='';$('vd').hidden=true};
 const nextGift=async()=>{const g=queue.shift(),my=++vid;wipeView();if(!g){$('view').close();return}
-  $('vh').textContent=`${g.n}님의 응원${qn>1?` (${qn-queue.length}/${qn})`:''}`;$('vt').textContent='상자 푸는 중이에요!';$('vn').textContent=queue.length?'다음 상자 열기':'닫기';if(!$('view').open)$('view').showModal();
+  $('vh').textContent=`${g.n}님의 응원${qn>1?` (${qn-queue.length}/${qn})`:''}`;$('vt').textContent='상자 푸는 중이에요!';$('vn').textContent=queue.length?'다음 상자 열기':'닫기';if(!$('view').open)$('view').showModal();$('vn').hidden=!queue.length;
+  if(g.p>16){$('vt').textContent=`큰 선물이 왔어요! 약 ${g.p*6}MB라서 와이파이에서 여는 게 좋아요.`;$('vn').hidden=false;$('vn').textContent='지금 열기';await new Promise(y=>hold=y);if(my!=vid)return;$('vt').textContent='상자 푸는 중이에요!';$('vn').textContent='다음 상자 열기';$('vn').hidden=!queue.length}
   try{const o=await call({act:'open',id:g.id});if(my!=vid)return;let bl;
-    if(o.parts){const a=[];for(let i=0;i<o.parts;i++){$('vt').textContent=`상자 푸는 중이에요! ${Math.round(i/o.parts*100)}%`;const t=atob((await call({act:'part',id:g.id,i})).data);if(my!=vid)return;const u=new Uint8Array(t.length);for(let k=0;k<t.length;k++)u[k]=t.charCodeAt(k);a.push(u)}
+    if(o.parts){const a=[];$('vt').textContent='상자 푸는 중이에요! 0%';
+      await pool(o.parts,async i=>{if(my!=vid)throw new Error('stop');const t=atob((await call({act:'part',id:g.id,i})).data),u=new Uint8Array(t.length);for(let k=0;k<t.length;k++)u[k]=t.charCodeAt(k);a[i]=new Blob([u])},p=>{if(my==vid)$('vt').textContent=`상자 푸는 중이에요! ${p}%`});if(my!=vid)return;
       bl=new Blob(a,{type:o.kind=='html'?'text/html;charset=utf-8':o.mime=='video/quicktime'?'video/mp4':o.mime})}
     $('vt').textContent=o.m;
     if(bl){vurl=URL.createObjectURL(bl);let e;
@@ -567,31 +578,34 @@ const nextGift=async()=>{const g=queue.shift(),my=++vid;wipeView();if(!g){$('vie
       e.src=vurl;$('vm').append(e);$('vd').href=vurl;$('vd').download=o.name||'응원';$('vd').hidden=false}
     if(isDad()){const q=o.kind!='video'&&o.kind!='html';boom(110);shout(8,0,q);if(!q)hush();if(!g.seen){const x=fam.gifts.find(z=>z.id==g.id);if(x)x.seen=true;save('fam',fam);gifts()}}
   }catch(e){if(my==vid)$('vt').textContent=e.message=='locked'?'아직 열 수 없는 상자예요. 그날 도장을 찍으면 열려요!':'상자를 열지 못했어요. 닫고 다시 눌러 주세요.'}};
-$('vn').onclick=nextGift;$('view').onclose=()=>{vid++;queue=[];wipeView();hush()};
+let hold=null;$('vc').onclick=()=>$('view').close();$('vn').onclick=()=>{if(hold){const h=hold;hold=null;h()}else nextGift()};$('view').onclose=()=>{const h=hold;hold=null;setTimeout(()=>h?.());vid++;queue=[];wipeView();hush()};
 const giftsOf=n=>online()?fam.gifts.filter(g=>g.d==dayOf(n)):[];
 
-const EXT={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',webm:'video/webm',html:'text/html',htm:'text/html'},PART=3*1024*1024;
+const EXT={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',webm:'video/webm',html:'text/html',htm:'text/html'},PART=6*1024*1024;
+// 여러 조각을 세 개씩 동시에 처리하고, 실패하면 두 번 더 시도
+const pool=async(n,job,tell)=>{let i=0,done=0,bad;const run=async()=>{while(i<n&&!bad){const k=i++;for(let t=0;;t++)try{await job(k);break}catch(e){if(t>1||e.message=='stop'){bad=e;throw e}await sleep(800*(t+1))}tell(Math.round(++done/n*100))}};await Promise.all([run(),run(),run()])};
 const b64=bl=>new Promise((y,n)=>{const r=new FileReader();r.onload=()=>y(r.result.split(',')[1]);r.onerror=n;r.readAsDataURL(bl)});
 $('gform').onsubmit=async e=>{e.preventDefault();const say=x=>$('gs').textContent=x,d=$('gd').value,n=$('gn').value.trim(),m=$('gm').value.trim(),f=$('gf').files[0];
   if(!f&&!m)return say('글이나 파일 중 하나는 넣어 주세요.');
   const mime=f?EXT[f.name.split('.').pop().toLowerCase()]:'';
   if(f&&!mime)return say('이 파일은 넣을 수 없어요. jpg, png, gif, webp, mp4, mov, webm, html만 돼요.');
   if(f&&!f.size)return say('빈 파일이에요. 다른 파일을 골라 주세요.');
-  if(f&&f.size>50*1024*1024)return say(`파일이 ${Math.ceil(f.size/1048576)}MB예요. 50MB까지만 돼요. 영상을 조금 짧게 잘라 주세요.`);
+  if(f&&f.size>500*1024*1024)return say(`파일이 ${Math.ceil(f.size/1048576)}MB예요. 500MB까지만 돼요. 영상을 조금 짧게 잘라 주세요.`);
   $('gb').disabled=true;save('name',n);say('상자를 포장하는 중이에요.');
   try{const parts=f?Math.ceil(f.size/PART):0,token=crypto.getRandomValues(new Uint32Array(4)).join('-');let j=await call({act:'gift',d,n,m,mime,name:f?.name||'',parts,token});
     save('mine',{...mine(),[j.id]:token});
-    if(f){const id=j.id;for(let i=0;i<parts;i++){say(`파일을 올리는 중이에요. ${Math.round(i/parts*100)}% (화면을 닫지 마세요)`);const data=await b64(f.slice(i*PART,(i+1)*PART));for(let t=0;;t++)try{await call({act:'upload',id,token,i,data});break}catch(x){if(t>1)throw x}}
+    if(f){const id=j.id;const big=f.size>100*1024*1024?' 큰 파일이라 몇 분 걸려요.':'',tell=p=>say(`파일을 보내는 중이에요. ${p}%${big} 화면을 닫지 마세요.`);tell(0);let wl;try{wl=await navigator.wakeLock?.request('screen')}catch{}
+      try{await pool(parts,async i=>call({act:'upload',id,token,i,data:await b64(f.slice(i*PART,(i+1)*PART))}),tell)}finally{wl?.release().catch(()=>{})}
       j=await call({act:'done',id,token})}
-    got(j);$('gm').value='';$('gf').value='';say(`${kday(d)}에 응원 상자를 숨겼어요! 아빠에게는 「${n}님이 숨겨뒀다」고만 알려줘요.`);boom(130);shout(8);tune(FAN.slice(1))}
-  catch{say('상자를 숨기지 못했어요. 적은 내용은 그대로 있으니 다시 눌러 주세요.')}$('gb').disabled=false};
+    got(j);$('gm').value='';$('gf').value='';say(`${kday(d)}에 열릴 응원 상자를 보냈어요! 아빠에게는 「${n}님이 보냈다」고만 알려줘요.`);boom(130);shout(16,0,true,LOVE)}
+  catch{say('상자를 보내지 못했어요. 적은 내용은 그대로 있으니 다시 눌러 주세요.')}$('gb').disabled=false};
 addEventListener('beforeunload',e=>{if($('gb').disabled)e.preventDefault()});
 $('cheer').onclick=()=>{pend++;family();again($('cheer'),'zz2');boom(45);shout(3);const p=fam.cheers[dk()]||0;tune([[523+(p+pend)%8*70,0,.12],[784+(p+pend)%8*70,.08,.2]]);
   clearTimeout(ptm);ptm=setTimeout(async()=>{const c=Math.min(100,pend),d=dk();if(online())try{const j=await call({act:'cheer',c});pend-=c;got(j)}catch{$('fs').textContent='응원 전송이 안 됐어요. 한 번 더 눌러 주세요.'}
     else{pend-=c;fam.cheers[d]=(fam.cheers[d]||0)+c;got(fam)}},900)};
 $('fn').value=load('name','')||(online()&&isDad()?'아빠':'');
 $('form').onsubmit=async e=>{e.preventDefault();const n=$('fn').value.trim(),m=$('fm').value.trim();if(!n||!m)return;save('name',n);$('fb').disabled=true;$('fs').textContent='보내는 중이에요.';
-  try{got(online()?await call({act:'msg',n,m}):{...fam,msgs:[...fam.msgs,{d:dk(),n,m}]});$('fm').value='';$('fs').textContent=online()?'응원을 보냈어요!':'붙였어요! 지금은 연습 모드라 이 기기에서만 보여요.';boom(110);shout(8);tune(FAN.slice(1))}
+  try{got(online()?await call({act:'msg',n,m}):{...fam,msgs:[...fam.msgs,{d:dk(),n,m}]});$('fm').value='';$('fs').textContent=online()?'응원을 보냈어요!':'붙였어요! 지금은 연습 모드라 이 기기에서만 보여요.';boom(110);shout(12,0,true,LOVE)}
   catch{$('fs').textContent='보내지 못했어요. 적은 글은 그대로 있으니 다시 눌러 주세요.'}$('fb').disabled=false};
 setInterval(()=>{if(online()&&!document.hidden&&!pend)sync()},60000);
 addEventListener('visibilitychange',()=>{if(online()&&!document.hidden&&!pend)sync()});

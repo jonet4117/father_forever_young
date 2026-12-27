@@ -65,8 +65,6 @@ h1{margin:0;font-size:clamp(24px,3.4vw,34px);line-height:1.2}
 .d.bonus{background:#ffb3cd;color:#5a0f2e}
 .d .st,.d.new .st{left:auto;right:3px;top:4px;width:17px;transform:none;animation:none}
 .d.big em,.d.bonus em{font-size:clamp(17px,2.6vw,23px);bottom:3px;font-family:Jua,"Malgun Gothic",sans-serif;font-weight:400}
-.key{display:flex;flex-wrap:wrap;gap:6px 22px;margin:12px 0 0}
-.key i{display:inline-block;width:20px;height:20px;border-radius:6px;vertical-align:-4px;margin-right:7px}
 .d.now{outline:4px solid var(--red);animation:now 1.2s infinite alternate}
 @keyframes now{to{outline-color:#ffb59f}}
 .d u{position:absolute;top:5px;left:7px;text-decoration:none}
@@ -229,7 +227,6 @@ footer button{font-size:17px;text-decoration:underline;padding:0 14px}
   <h2>성공 달력</h2>
   <div class="bar j"><button id="prev" aria-label="이전 달">‹</button><span id="mon"></span><button id="nextm" aria-label="다음 달">›</button></div>
   <div id="cal"></div>
-  <p class="key"><span><i style="background:#ffe58a"></i>2주마다 오는 기념일</span><span><i style="background:#ffb3cd"></i>깜짝 보너스날</span></p>
   <p class="sum j" id="sum"></p>
   <p id="chelp" role="status"></p>
 </div></section>
@@ -315,7 +312,7 @@ const LINES=['우리 숲에서 제일 멋진 분 오셨다! 다들 일어나!','
 const PRAISE=['와! 오늘도 해내셨어요! 숲이 들썩들썩!','쾅! 도장 소리가 옆 산까지 들렸어요!','역시 우리 아빠! 오늘 하루도 완승!','축하 공연 준비했는데 저 혼자예요. 와아아!'];
 
 /* 저장소: API가 비어 있으면 연습 모드(이 기기에만 저장). 링크의 #k= 값으로 아빠용·가족용을 구분해요 */
-const API='';
+const API='https://script.google.com/macros/s/AKfycbyA7GwkI8vZSheqpAbZy07JKpRRHvjwa94-lOKegw4PLfaOsRFBxxDmF5hHWwkU_Uohcw/exec';
 const hk=new URLSearchParams(location.hash.slice(1)).get('k');if(hk&&hk!=load('key','')){save('key',hk);save('role','')}
 const key=hk||load('key',''),online=()=>API&&key&&!demo;
 let role=online()?load('role',''):'dad';

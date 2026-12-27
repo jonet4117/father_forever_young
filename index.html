@@ -295,7 +295,7 @@ footer button{font-size:17px;text-decoration:underline;padding:0 14px}
   <div id="res" hidden>
     <h2 id="wow"></h2>
     <div id="stats"></div>
-    <button id="brag">온 동네에 아빠 자랑하기</button>
+    <button id="brag">아빠 자랑 원 몰 타임~~!!</button>
     <p class="note"><span id="base"></span><button id="redo">다시 고르기</button></p>
     <p class="note">물과 탄소는 세계보건기구(WHO), 수명은 영국 UCL 연구의 남성 평균으로 어림잡은 값이에요. 재미로 봐 주세요!</p>
   </div>
@@ -412,7 +412,7 @@ const cal=()=>{const y=view.getFullYear(),m=view.getMonth();$('mon').textContent
   $('sum').textContent=`지금까지 받은 성공 도장 ${[...stamps].filter(n=>n<=N).length}개`;fresh=0};
 
 const seal=n=>{stamps.add(n);save('stamps',[...stamps]);fresh=n;cal()};
-const btn=()=>{const k=stamps.has(N);if(online()&&!isDad()){$('go').className='ok';$('go').textContent=!role?'불러오는 중':peek?(k?'오늘도 성공!':'아빠의 도장을 기다리는 중'):'아빠 응원하러 가기';return}$('go').className=k?'ok':'';$('go').textContent=k?'오늘도 성공! 한 번 더 축하':giftsOf(N).length?'도장 쾅! 응원 상자 열기':'오늘 성공 도장 쾅!'};
+const btn=()=>{const k=stamps.has(N);if(online()&&!isDad()){$('go').className='ok';$('go').textContent=!role?'불러오는 중':peek?(k?'오늘도 성공!':'아빠의 도장을 기다리는 중'):'아빠 응원하러 가기';return}$('go').className=k?'ok':'';$('go').textContent=k?'오늘도 성공! 한 번 더 축하':giftsOf(N).length?'완료 도장 쾅! 응원 상자 열기':'오늘 성공 도장 쾅!'};
 const again=(e,c)=>{e.classList.remove(c);void e.offsetWidth;e.classList.add(c)};
 const cheer=()=>{again($('seal'),'hit');again($('hero'),'shake');again($('sq'),'jump');tune(FAN);setTimeout(()=>boom(130),100)};
 // 도장을 저장소에 남긴 뒤, 그날의 응원 상자를 열어요
@@ -451,8 +451,9 @@ const SHOUTS=[['와 미쳤다!!!!','아빠 너무 대단해애애!!','영웅이�
 ['은하계 뉴스 속보! 지구 아빠 또 성공!!!','태양이 눈부시다고 선글라스 썼어요!!','블랙홀도 아빠 의지는 못 빨아들여요!!','토성이 고리 빼서 금메달로 걸어줬어요!!','우주 정거장에서 단체 기립박수!!!','별들이 모여서 「아빠 최고」 글씨 썼어요!!','중력이 아빠한테 졌대요 두둥실!!','화성에 아빠 광장 착공했어요!!','빅뱅 다음으로 큰 사건 발생!!!','혜성이 유턴해서 한 번 더 보고 갔어요!!','북두칠성이 국자 던지고 만세!!!','외계인 대통령이 훈장 들고 줄 섰어요!!','우주 끝에서도 들린다! 아빠아아아!!!','은하철도가 아빠 역에 정차합니다!!','견우직녀도 데이트 접고 응원 왔어요!!','삐용삐용! 멋짐 수치 측정 불가!!!'],
 ['으아아악 우주가 아빠를 감당 못 해요!!!','차원의 문이 열렸다! 모든 차원이 아빠 편!!','신들의 회의 결과: 만장일치 아빠 우승!!!','옥황상제님이 의자 양보하셨어요!!','숫자가 모자라요! 점수 무한대 무한대!!','용 백 마리가 아빠 이름으로 승천!!!','미래에서 왔어요! 거기서도 아빠가 전설!!','국어사전이 항복했어요! 표현할 말이 없대요!!','전 우주 동시 생중계! 시청률 1000%!!!','천둥 번개 오케스트라 아빠 만세 교향곡!!!','아빠가 웃으면 봄이 세 번 와요!!','시간과 공간이 부둥켜안고 울어요 엉엉!!','삼라만상이 어깨동무하고 강강술래!!!','역사책 다시 씁니다! 1쪽부터 끝까지 아빠!!','최종 보스 등장! 알고 보니 우리 아빠!!!','사랑해요오오오 아빠아아아아아!!!!!!']];
 const pickOne=a=>a[Math.random()*a.length|0];
-const shout=(n,mid,music=true,set)=>{if(mid)n=Math.min(n,Math.ceil(mid/480));if(music&&n>=8)festival(mid?mid/1000:Math.min(13,n*.52+2));if(still)return;const L=lvl(),SHOUT=set||SHOUTS[L],off=Math.random()*SHOUT.length|0,FX=['','','swing','','roll','','big',...['roll','big','swing','roll','big'].slice(0,L)];n=Math.round(n*(1+L*.08));const LN=mid?[3,68,13,78,22,88]:[4,46,18,60,32,74,86];for(let i=0;i<n;i++){const e=document.createElement('span'),c=FX[i%FX.length];e.className='fly '+c;e.textContent=SHOUT[(i+off)%SHOUT.length];
-  e.style.cssText=`top:${LN[i%LN.length]}vh;font-size:${W<600?25+Math.random()*13:32+Math.random()*24}px;color:${['#fff','#ffe14d','#ffb59f','#b9f5c4','#a9e4f7'][i%5]};--t:7.5s;animation-delay:${i*.52}s`;
+// gap을 주면 개수를 늘리지 않고 그 간격(초)으로 천천히 내보냄
+const shout=(n,mid,music=true,set,gap)=>{if(mid)n=Math.min(n,Math.ceil(mid/480));if(music&&n>=8)festival(mid?mid/1000:Math.min(13,n*(gap||.52)+2));if(still)return;const L=lvl(),SHOUT=set||SHOUTS[L],off=Math.random()*SHOUT.length|0,FX=['','','swing','','roll','','big',...['roll','big','swing','roll','big'].slice(0,L)];if(!gap)n=Math.round(n*(1+L*.08));const LN=mid?[3,68,13,78,22,88]:[4,46,18,60,32,74,86];for(let i=0;i<n;i++){const e=document.createElement('span'),c=FX[i%FX.length];e.className='fly '+c;e.textContent=SHOUT[(i+off)%SHOUT.length];
+  e.style.cssText=`top:${LN[i%LN.length]}vh;font-size:${W<600?25+Math.random()*13:32+Math.random()*24}px;color:${['#fff','#ffe14d','#ffb59f','#b9f5c4','#a9e4f7'][i%5]};--t:7.5s;animation-delay:${i*(gap||.52)}s`;
   e.onanimationend=()=>e.remove();document.body.append(e)}};
 const LOVE=['최고의 가족!!!','사랑이 넘쳐흘러요!!','이 집 분위기 무엇?! 너무 따뜻해!!','가족 사랑 만점! 백만 점!!','아빠 입꼬리 올라가는 소리 들려요!!','사랑 배달 출발합니다 부릉부릉!!','이런 가족 또 없습니다!!!','심장이 말랑말랑 녹아요!!','효도 레벨 최고치 달성!!!','온 집안에 하트가 둥둥!!','감동 주의보 발령!! 휴지 준비하세요!!','다람쥐도 이 집에 입양되고 싶대요!!','우리 가족 뭉치면 천하무적!!!','사랑해요 사랑해요 사랑해요오오!!','아빠 이거 보면 백 퍼센트 웃는다!!','올해의 가족상 수상!!! 짝짝짝!!','정이 넘쳐서 숲이 후끈후끈!!','마음이 도착하는 중! 두근두근!!'];
 let timers=[];
@@ -497,7 +498,7 @@ $('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;packs=+b.d
   $('wow').scrollIntoView({block:'start',behavior:still?'auto':'smooth'})};
 $('redo').onclick=()=>{packs=0;fam.packs=0;save('packs',0);stats();if(online()&&isDad())call({act:'packs',v:0}).catch(()=>{})};
 $('stats').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.classList.remove('in');b.style.animationDelay='0s';again(b,'pop');const r=b.getBoundingClientRect();boom(40,r.x+r.width/2,r.y+r.height/2);shout(4);tune([[659,0],[880,.08],[1175,.16,.3]])};
-$('brag').onclick=()=>{shout(26);boom(120);if(!still)for(let i=0;i<6;i++)setTimeout(()=>spark(innerWidth*(.1+Math.random()*.8),innerHeight*(.1+Math.random()*.5),34,['#ffe14d','#fff','#ff8f70'][i%3]),i*260);};
+$('brag').onclick=()=>{shout(10,0,true,null,.9);boom(120);if(!still)for(let i=0;i<6;i++)setTimeout(()=>spark(innerWidth*(.1+Math.random()*.8),innerHeight*(.1+Math.random()*.5),34,['#ffe14d','#fff','#ff8f70'][i%3]),i*260);};
 setInterval(money,500);
 
 /* 폐 닦기: 비빈 자리만 먼지가 지워져요. 날이 갈수록 시작할 때 먼지가 연해져요 */
@@ -519,7 +520,7 @@ const wipe=e=>{const b=du.getBoundingClientRect(),x=(e.clientX-b.x)/b.width*600,
   if(dots.length==n0)return;
   if(!still&&Math.random()<.5)burst.push({...leaf(e.clientX,e.clientY),vx:Math.random()*160-80,vy:-120,life:.8,k:1,c:'#fff'});
   if(e.timeStamp-squeak>185){squeak=e.timeStamp;rub()}
-  const p=1-dots.length/tot;if(p>=.94){dots=[];ltext(1);$('lung').className='done';$('lagain').hidden=false;const r=$('lung').getBoundingClientRect();boom(130,r.x+r.width/2,r.y+r.height/2);shout(20)}else ltext(p)};
+  const p=1-dots.length/tot;if(p>=.94){dots=[];ltext(1);$('lung').className='done';$('lagain').hidden=false;const r=$('lung').getBoundingClientRect();boom(130,r.x+r.width/2,r.y+r.height/2);shout(10,0,true,null,.9)}else ltext(p)};
 du.onpointerdown=e=>{lp=null;du.setPointerCapture(e.pointerId);wipe(e)};
 du.onpointermove=e=>{for(const v of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e])if(dots.length)wipe(v)};
 du.onpointerleave=du.onpointerup=()=>lp=null;

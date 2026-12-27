@@ -522,22 +522,26 @@ const base={msgs:[],cheers:{},stamps:[],gifts:[],packs:0};let fam={...base,...lo
 const dk=()=>dstr(T);
 const call=async body=>{const q=await fetch(API,{method:'POST',body:JSON.stringify({...body,k:key})}),j=await q.json();if(!j.ok)throw new Error(j.why||'fail');return j};
 let lane=0;const flyText=t=>{if(still)return;const e=document.createElement('span');e.className='fly';e.textContent=t;e.style.cssText=`top:${44+lane++%5*8}vh;font-size:30px;color:#ffe14d;--t:8s`;e.onanimationend=()=>e.remove();document.body.append(e)};
-const family=()=>{const d=dk(),now=fam.msgs.filter(m=>m.d==d),c=(fam.cheers[d]||0)+pend;
+let said=-1;const family=()=>{const d=dk(),now=fam.msgs.filter(m=>m.d==d),c=(fam.cheers[d]||0)+pend;
   $('cc').textContent=c?`오늘 ${c.toLocaleString('ko-KR')}번 응원받았어요!`:'오늘의 첫 응원을 눌러 주세요!';
   $('wall').replaceChildren(...now.slice().reverse().map((m,i)=>{const e=document.createElement('div'),b=document.createElement('b');e.className='memo j';e.style.setProperty('--c',['#fff','#ffe58a','#ffd0df','#d6f5c0'][(now.length-i)%4]);e.textContent=m.m;b.textContent=m.n;e.append(b);return e}));
   const old=fam.msgs.filter(m=>m.d<d).slice(-60).reverse();$('od').hidden=!old.length;
   $('old').replaceChildren(...old.map(m=>{const e=document.createElement('p');e.textContent=`${+m.d.slice(5,7)}월 ${+m.d.slice(8)}일 · ${m.n}: ${m.m}`;return e}));
+  if(famUI()&&said!=now.length){said=now.length;const fr=now.filter(m=>m.n!='아빠'),o=fr.filter(m=>m.n!=load('name','')).pop()||fr[fr.length-1];
+    $('say').textContent=o?`${o.n}님이 오늘의 응원을 보냈어요! 우리도 해볼까요?`:'아빠의 금연 성공을 위해 오늘의 응원 문구를 날려 주세요! ✈️'}
   const nw=now.filter(m=>!seen.has(m.n+m.m));nw.forEach(m=>seen.add(m.n+m.m));
-  if(nw.length){const l=nw[nw.length-1];$('say').textContent=`${l.n}님의 응원이 도착했어요! "${l.m}"`;nw.slice(-6).forEach((m,i)=>setTimeout(()=>flyText(`${m.n}: ${m.m}`),1500+i*700))}};
+  if(nw.length){const l=nw[nw.length-1];if(!famUI())$('say').textContent=`${l.n}님의 응원이 도착했어요! "${l.m}"`;nw.slice(-6).forEach((m,i)=>setTimeout(()=>flyText(`${m.n}: ${m.m}`),1500+i*700))}};
 const got=j=>{fam={msgs:j.msgs,cheers:j.cheers,stamps:j.stamps||[],gifts:j.gifts||[],packs:j.packs||0};save('fam',fam);
   if(online()){role=j.role;save('role',role);stamps=new Set([...fam.stamps.map(x=>nth(pday(x))),...wait]);if(fam.packs!=packs&&(fam.packs||!isDad())){packs=fam.packs||packs;stats()}cal();btn()}
   roles();family();gifts()};
 const sync=async()=>{if(!online()){$('fs').textContent=API&&!demo?'가족 전용 링크로 열면 가족들 응원이 보여요.':'지금은 연습 모드예요. 이 기기에서만 보여요.';roles();gifts();return}
   try{got(await call({act:'list'}));if($('fs').dataset.e){$('fs').textContent='';delete $('fs').dataset.e}}catch(e){$('fs').dataset.e=1;$('fs').textContent=e.message=='key'?'링크가 맞지 않아요. 받은 링크로 다시 열어 주세요.':'응원을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'}};
-const roles=()=>{document.body.classList.toggle('isfam',famUI());document.body.classList.toggle('isdad',(isDad()||peek)&&!!online());
+// 크롬 탭에 보이는 이름
+const TAB={dad:'아빠의 숲 달력',family:'아빠 응원단'};
+const roles=()=>{document.title=famUI()?TAB.family:TAB.dad;document.body.classList.toggle('isfam',famUI());document.body.classList.toggle('isdad',(isDad()||peek)&&!!online());
   const sw=online()&&role=='family';$('swap').hidden=!sw;document.body.classList.toggle('linked',!!sw);if(sw){$('swap').textContent=peek?'가족 응원 페이지로':'아빠가 보는 화면으로';$('swap').href='#k='+encodeURIComponent(key)+(peek?'':'&v=dad')}
   const c=(fam.cheers[dk()]||0);
-  $('lead').textContent=famUI()?'보내면 아빠 화면에 바로 떠요!':online()?(c?`오늘 가족들이 응원 버튼을 ${c.toLocaleString('ko-KR')}번 눌렀어요! 답장도 남겨 보세요.`:'가족들에게 한마디 남겨 보세요!'):'가족 여러분, 아빠한테 힘 좀 팍팍 실어 주세요!';
+  $('lead').textContent=famUI()?'가족 여러분, 아빠한테 힘 좀 팍팍 실어 주세요! 아빠가 사이트에 들어가면 바로 문구가 날아와요!':online()?(c?`오늘 가족들이 응원 버튼을 ${c.toLocaleString('ko-KR')}번 눌렀어요! 답장도 남겨 보세요.`:'가족들에게 한마디 남겨 보세요!'):'가족 여러분, 아빠한테 힘 좀 팍팍 실어 주세요!';
   $('chelp').textContent=famUI()?'날짜를 누르면 그날 열리는 응원 상자를 보낼 수 있어요.':'깜빡한 날은 달력에서 그 날짜를 누르면 도장이 찍혀요. 상자가 있는 날은 도장을 찍으면 열려요!';
   $('gh').textContent=famUI()?'미래의 아빠에게 응원 상자 보내기':'나를 기다리는 응원 상자';
   $('gp').textContent=famUI()?'고른 날짜에 아빠가 도장을 찍으면 열려요!':'그날 성공 도장을 찍으면 상자가 바로 열려요!';
@@ -617,7 +621,7 @@ $('mot').onclick=()=>{still=!still;save('still',still);opts()};
 const show=n=>$('num').innerHTML=`${n}<small>일째</small>`;
 const all=()=>{T=today();N=Math.max(1,nth(T));li=N;view=new Date(T.getFullYear(),T.getMonth(),1);
   $('date').textContent=`${T.getMonth()+1}월 ${T.getDate()}일 ${'일월화수목금토'[T.getDay()]}요일, 아빠 금연`;
-  $('say').textContent=LINES[N%LINES.length];roles();cal();medals();stats();land();dust();family();sync();
+  $('say').textContent=LINES[N%LINES.length];said=-1;roles();cal();medals();stats();land();dust();family();sync();
   show(N);if(!still){const t0=performance.now(),f=t=>{const p=Math.min(1,Math.max(0,(t-t0)/1300));show(Math.max(1,Math.round(N*(1-(1-p)**3))));p<1?requestAnimationFrame(f):boom(60,innerWidth/2,innerHeight*.25)};requestAnimationFrame(f)}};
 opts();size();all();requestAnimationFrame(tick);
 let lw=innerWidth;addEventListener('resize',()=>{size();if(innerWidth!=lw){lw=innerWidth;land()}});

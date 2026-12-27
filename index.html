@@ -537,7 +537,7 @@ const got=j=>{fam={msgs:j.msgs,cheers:j.cheers,stamps:j.stamps||[],gifts:j.gifts
 const sync=async()=>{if(!online()){$('fs').textContent=API&&!demo?'가족 전용 링크로 열면 가족들 응원이 보여요.':'지금은 연습 모드예요. 이 기기에서만 보여요.';roles();gifts();return}
   try{got(await call({act:'list'}));if($('fs').dataset.e){$('fs').textContent='';delete $('fs').dataset.e}}catch(e){$('fs').dataset.e=1;$('fs').textContent=e.message=='key'?'링크가 맞지 않아요. 받은 링크로 다시 열어 주세요.':'응원을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'}};
 // 크롬 탭에 보이는 이름
-const TAB={dad:'아빠의 숲 달력',family:'아빠 응원단'};
+const TAB={dad:'아빠의 건강 달력',family:'아빠 응원단'};
 const roles=()=>{document.title=famUI()?TAB.family:TAB.dad;document.body.classList.toggle('isfam',famUI());document.body.classList.toggle('isdad',(isDad()||peek)&&!!online());
   const sw=online()&&role=='family';$('swap').hidden=!sw;document.body.classList.toggle('linked',!!sw);if(sw){$('swap').textContent=peek?'가족 응원 페이지로':'아빠가 보는 화면으로';$('swap').href='#k='+encodeURIComponent(key)+(peek?'':'&v=dad')}
   const c=(fam.cheers[dk()]||0);
